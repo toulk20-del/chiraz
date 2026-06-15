@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheraz - The Only Owner of My Heart</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Dancing+Script:wght@600&family=Montserrat:wght@300;400;600&family=Cairo:wght@400;600&display=swap');
+
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f9f5d7;
+            --dark-bg: #050508;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Backgrounds & Particles --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #050508 100%);
+        }
+
+        .aurora {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 50% 50%, rgba(98, 58, 162, 0.15), transparent 60%),
+                        radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.05), transparent 50%);
+            z-index: -1;
+            animation: aurora-shift 20s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes aurora-shift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.1); }
+        }
+
+        /* --- Typography & Utilities --- */
+        .gold-text {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Cinzel', serif;
+        }
+
+        h1, h2, h3 { font-family: 'Cinzel', serif; text-align: center; margin-bottom: 1.5rem; }
+        h2 { font-size: 2.5rem; letter-spacing: 2px; }
+        p { line-height: 1.8; color: #e0e0e0; text-align: center; font-size: 1.1rem; }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .section-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.5s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Opening Scene --- */
+        #opening-scene {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100;
+            background: var(--dark-bg);
+            transition: opacity 2s ease-in-out;
+        }
+
+        .crystal-heart {
+            width: 100px; height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            clip-path: path('M50 88.9L16.7 55.6C7.2 46.1 7.2 30.7 16.7 21.2C26.2 11.7 41.6 11.7 51.1 21.2L50 22.3L48.9 21.2C58.4 11.7 73.8 11.7 83.3 21.2C92.8 30.7 92.8 46.1 83.3 55.6L50 88.9Z');
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px var(--gold), inset 0 0 20px var(--gold);
+            cursor: pointer;
+            animation: heartbeat 1.5s infinite, glow 2s infinite alternate;
+            transition: all 1s ease;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px var(--gold)); }
+            to { filter: drop-shadow(0 0 25px var(--gold)); }
+        }
+
+        #intro-content {
+            display: none;
+            opacity: 0;
+            text-align: center;
+            transition: opacity 2s ease-in;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        #intro-content h1 { font-size: 5rem; letter-spacing: 10px; margin-bottom: 2rem; text-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+        #intro-content p { font-size: 1.5rem; font-style: italic; margin-bottom: 1rem; color: var(--gold-light); }
+        
+        .scroll-down {
+            margin-top: 3rem; font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase;
+            animation: bounce 2s infinite; cursor: pointer; color: var(--gold);
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+
+        /* --- Sections --- */
+        #main-content { display: none; }
+
+        /* 2. Why Special (Cards) */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; width: 100%; margin-top: 2rem; }
+        .feature-card {
+            padding: 2rem; text-align: center; cursor: pointer;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(212, 175, 55, 0.15); border-color: var(--gold); }
+        .feature-card h3 { color: var(--gold); font-size: 1.5rem; }
+
+        /* 3. Heart Status */
+        .glass-case {
+            position: relative; padding: 4rem; width: 100%; max-width: 600px;
+            border: 2px solid rgba(212, 175, 55, 0.3); background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.1) inset;
+        }
+        .status-line {
+            display: flex; justify-content: space-between; margin: 1.5rem 0;
+            font-family: 'Courier New', Courier, monospace; font-size: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;
+        }
+        .status-value { color: var(--gold); font-weight: bold; text-shadow: 0 0 10px var(--gold); }
+        .lock-icon { text-align: center; font-size: 3rem; margin-top: 2rem; color: var(--gold); }
+
+        /* 4. Letter */
+        .letter-container {
+            font-family: 'Dancing Script', cursive; font-size: 1.8rem; line-height: 2;
+            color: var(--gold-light); text-align: left; padding: 4rem; background: rgba(20, 15, 5, 0.6);
+            border-radius: 5px; border-left: 5px solid var(--gold);
+        }
+
+        /* 5. Universe */
+        .galaxy-container {
+            position: relative; width: 300px; height: 300px; margin: 4rem auto;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .sun-sheraz {
+            width: 80px; height: 80px; background: radial-gradient(circle, #fff, var(--gold));
+            border-radius: 50%; box-shadow: 0 0 60px var(--gold); z-index: 2;
+            display: flex; justify-content: center; align-items: center; font-family: 'Cinzel'; color: black; font-weight: bold; font-size: 1rem;
+        }
+        .orbit {
+            position: absolute; border: 1px dashed rgba(255,255,255,0.2); border-radius: 50%;
+            animation: spin linear infinite;
+        }
+        .orbit-1 { width: 150px; height: 150px; animation-duration: 10s; }
+        .orbit-2 { width: 250px; height: 250px; animation-duration: 15s; }
+        .orbit-3 { width: 350px; height: 350px; animation-duration: 20s; }
+        .planet {
+            width: 15px; height: 15px; background: white; border-radius: 50%;
+            position: absolute; top: -7.5px; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 0 10px white;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* 7. Rose Garden */
+        .rose-garden { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 3rem; }
+        .rose { font-size: 4rem; cursor: pointer; transition: transform 0.3s; position: relative; filter: drop-shadow(0 0 10px rgba(255,0,0,0.3)); }
+        .rose:hover { transform: scale(1.2); }
+        .rose-msg {
+            position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%);
+            width: 200px; background: var(--glass-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--gold); color: white; padding: 10px; border-radius: 10px;
+            font-size: 0.9rem; opacity: 0; pointer-events: none; transition: 0.3s; font-family: 'Montserrat';
+        }
+        .rose:active .rose-msg, .rose:hover .rose-msg { opacity: 1; bottom: 80px; }
+
+        /* 9. Secret Vault */
+        .vault { text-align: center; cursor: pointer; }
+        .vault-icon { font-size: 5rem; color: #555; transition: 0.5s; }
+        .vault-message {
+            display: none; margin-top: 2rem; font-size: 1.5rem; font-family: 'Cinzel';
+            color: var(--gold); text-shadow: 0 0 20px rgba(212,175,55,0.5); line-height: 1.8;
+        }
+
+        /* 10. Memory Book & Promises */
+        .promise-tag {
+            display: inline-block; padding: 1rem 2rem; margin: 0.5rem; font-family: 'Cinzel';
+            font-size: 1.2rem; border: 1px solid var(--gold); border-radius: 30px;
+            background: rgba(212, 175, 55, 0.1); color: var(--gold-light);
+            transition: 0.3s;
+        }
+        .promise-tag:hover { background: var(--gold); color: black; box-shadow: 0 0 20px var(--gold); }
+
+        /* Final Scene */
+        #final-scene {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; position: relative; padding: 2rem; background: #000;
+        }
+        .giant-heart { font-size: 8rem; color: var(--gold); filter: drop-shadow(0 0 50px var(--gold)); margin-bottom: 2rem; animation: heartbeat 2s infinite; }
+        .final-text p { font-size: 1.5rem; margin-bottom: 2rem; font-family: 'Cinzel'; }
+        .signature { font-family: 'Dancing Script'; font-size: 3rem; color: var(--gold); margin-top: 3rem; }
+
+        /* --- Back to Top Button --- */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(212, 175, 55, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-family: 'Cairo', 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #back-to-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 25px var(--gold);
+            transform: translateY(-5px);
+        }
+        #back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            #intro-content h1 { font-size: 3rem; }
+            .letter-container { font-size: 1.3rem; padding: 2rem; }
+            h2 { font-size: 2rem; }
+            .glass-case { padding: 2rem; }
+            .status-line { font-size: 0.9rem; }
+            .giant-heart { font-size: 5rem; }
+            .final-text p { font-size: 1.2rem; }
+            #back-to-top { bottom: 20px; right: 20px; padding: 10px 20px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"><canvas id="starfield"></canvas></div>
+    <div class="aurora"></div>
+
+    <div id="opening-scene">
+        <div class="crystal-heart" id="intro-heart" onclick="openHeart()"></div>
+        <div id="intro-content">
+            <h1 class="gold-text">SHERAZ</h1>
+            <p>"Among billions of people in this world,<br>my heart found peace with one name...<br><br><span class="gold-text">Sheraz.</span>"</p>
+            <br>
+            <p style="font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-style: normal;">
+                You are not just someone I met.<br>
+                You became the most beautiful part of my days,<br>
+                the reason behind my smiles,<br>
+                and the person who occupies my thoughts.
+            </p>
+            <div class="scroll-down" onclick="startJourney()">♥ Begin Journey ♥</div>
+        </div>
+    </div>
+
+    <div id="main-content">
+
+        <section class="section-container reveal" id="about">
+            <div class="glass">
+                <h2 class="gold-text">The Essence of Sheraz</h2>
+                <p>To define you is to define beauty itself. Your kindness radiates like morning sunlight, touching everything and everyone around you. Your personality is a masterpiece—a perfect blend of intelligence, grace, and an undeniable charm that makes you utterly unique. You carry a light within you that makes the world a better, softer place just by existing.</p>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="special">
+            <h2 class="gold-text">Why You Are Everything</h2>
+            <div class="cards-grid">
+                <div class="feature-card glass">
+                    <h3>Your Soul</h3>
+                    <p>A pure, genuine essence that brings comfort and absolute peace to my chaotic world.</p>
+                </div>
+                <div class="feature-card glass">
+                    <h3>Your Smile</h3>
+                    <p>The single most breathtaking sight, capable of turning my darkest days into pure joy.</p>
+                </div>
+                <div class="feature-card glass">
+                    <h3>Your Mind</h3>
+                    <p>Brilliant and captivating. Every conversation with you is a journey I never want to end.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="heart-status">
+            <h2 class="gold-text">System Core</h2>
+            <div class="glass-case glass">
+                <div class="status-line">
+                    <span>Heart Owner:</span>
+                    <span class="status-value">SHERAZ</span>
+                </div>
+                <div class="status-line">
+                    <span>Access Level:</span>
+                    <span class="status-value">EXCLUSIVE</span>
+                </div>
+                <div class="status-line">
+                    <span>Availability:</span>
+                    <span class="status-value">PERMANENTLY RESERVED</span>
+                </div>
+                <div class="status-line">
+                    <span>Security Status:</span>
+                    <span class="status-value" style="color: #ff4d4d;">LOCKED FOR EVERYONE ELSE</span>
+                </div>
+                <div class="lock-icon">🔒♥</div>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="letter">
+            <h2 class="gold-text">A Confession</h2>
+            <div class="letter-container glass">
+                My Dearest Sheraz,<br><br>
+                Words often fail to capture the depth of what I feel, but I need you to know my absolute admiration for you. I deeply appreciate your presence; you have anchored my soul in ways I never thought possible. <br><br>
+                I look at your dreams and ambitions with endless respect, and I promise to be your biggest supporter in everything you do. Every moment we spend talking is a treasure I hold dear—your voice is my favorite melody.<br><br>
+                You mean more to me than language can convey. You are my present, my hope, and my most cherished reality.
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="universe">
+            <h2 class="gold-text">Center of My Universe</h2>
+            <p>Every star orbits the brightest light.</p>
+            <div class="galaxy-container">
+                <div class="orbit orbit-1"><div class="planet"></div></div>
+                <div class="orbit orbit-2"><div class="planet" style="background: var(--gold);"></div></div>
+                <div class="orbit orbit-3"><div class="planet" style="background: #a98deb;"></div></div>
+                <div class="sun-sheraz">SHERAZ</div>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="promises">
+            <h2 class="gold-text">My Vows To You</h2>
+            <div style="text-align: center; max-width: 800px;">
+                <span class="promise-tag">Respect</span>
+                <span class="promise-tag">Loyalty</span>
+                <span class="promise-tag">Support</span>
+                <span class="promise-tag">Honesty</span>
+                <span class="promise-tag">Care</span>
+                <span class="promise-tag">Trust</span>
+                <span class="promise-tag">Appreciation</span>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="garden">
+            <h2 class="gold-text">A Garden For You</h2>
+            <p>Touch a rose to reveal a truth.</p>
+            <div class="rose-garden">
+                <div class="rose">🌹<div class="rose-msg">Your beauty rivals the stars.</div></div>
+                <div class="rose">🌹<div class="rose-msg">I cherish every laugh we share.</div></div>
+                <div class="rose">🌹<div class="rose-msg">You are my safest place.</div></div>
+                <div class="rose">🌹<div class="rose-msg">I adore your brilliant mind.</div></div>
+                <div class="rose">🌹<div class="rose-msg">Forever captivated by you.</div></div>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="dreams">
+            <h2 class="gold-text">Our Horizon</h2>
+            <div class="glass" style="text-align: center;">
+                <p>I dream of a future painted with your happiness. A life where your goals are reached, where every morning starts with your smile, and where we build a sanctuary of beautiful memories, success, and unwavering love, step by step, together.</p>
+            </div>
+        </section>
+
+        <section class="section-container reveal" id="vault">
+            <h2 class="gold-text">The Secret Vault</h2>
+            <p>Click the lock to open.</p>
+            <div class="vault" onclick="openVault()">
+                <div class="vault-icon" id="v-icon">🔓</div>
+                <div class="vault-message" id="v-msg">
+                    "Sheraz,<br>
+                    if you ever wonder how important you are to me,<br>
+                    remember that this entire universe was built around your name."
+                </div>
+            </div>
+        </section>
+
+        <section id="final-scene" class="reveal">
+            <div class="giant-heart">♥</div>
+            <div class="final-text">
+                <p class="gold-text" style="font-size: 2.5rem; margin-bottom: 3rem;">Sheraz,</p>
+                <p>Among all the stories I could have lived,<br>you became my favorite chapter.</p>
+                <p>Among all the people I could have known,<br>you became my favorite person.</p>
+                <p>Among all the hearts in this world,<br>mine chose only you.</p>
+            </div>
+            <div style="margin-top: 4rem; border-top: 1px solid rgba(212,175,55,0.3); padding-top: 2rem;">
+                <p style="font-family: 'Montserrat'; font-size: 0.9rem; color: #888;">Created with care,<br>for the girl who turned ordinary days into beautiful memories.</p>
+                <div class="signature">Sheraz ❤️</div>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑ العودة للأعلى
+    </div>
+
+    <script>
+        // --- Intro Logic ---
+        function openHeart() {
+            const heart = document.getElementById('intro-heart');
+            const content = document.getElementById('intro-content');
+            heart.style.transform = 'scale(50)';
+            heart.style.opacity = '0';
+            setTimeout(() => {
+                heart.style.display = 'none';
+                content.style.display = 'block';
+                setTimeout(() => {
+                    content.style.opacity = '1';
+                }, 100);
+            }, 800);
+        }
+
+        function startJourney() {
+            const intro = document.getElementById('opening-scene');
+            const main = document.getElementById('main-content');
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                main.style.display = 'block';
+                window.scrollTo(0, 0);
+            }, 1000);
+        }
+
+        // --- Vault Logic ---
+        function openVault() {
+            const icon = document.getElementById('v-icon');
+            const msg = document.getElementById('v-msg');
+            icon.style.color = 'var(--gold)';
+            icon.style.textShadow = '0 0 30px var(--gold)';
+            setTimeout(() => {
+                icon.style.display = 'none';
+                msg.style.display = 'block';
+            }, 500);
+        }
+
+        // --- Back to Top Logic ---
+        const backToTopBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        // --- Scroll Reveal Logic ---
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+
+        // --- Particle/Starfield Canvas Logic ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [], shootingStars = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2;
+                this.alpha = Math.random();
+                this.alphaChange = (Math.random() * 0.02) - 0.01;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                this.alpha += this.alphaChange;
+                if(this.alpha <= 0 || this.alpha >= 1) this.alphaChange *= -1;
+            }
+        }
+
+        class ShootingStar {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * (height / 2);
+                this.len = (Math.random() * 80) + 10;
+                this.speed = (Math.random() * 10) + 5;
+                this.size = (Math.random() * 2) + 0.5;
+                this.waitTime = Math.random() * 300;
+                this.active = false;
+            }
+            draw() {
+                if(!this.active) return;
+                ctx.globalAlpha = 0.8;
+                ctx.strokeStyle = '#d4af37';
+                ctx.lineWidth = this.size;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x + this.len, this.y + this.len);
+                ctx.stroke();
+            }
+            update() {
+                if(this.waitTime > 0) {
+                    this.waitTime--;
+                    if(this.waitTime <= 0) this.active = true;
+                }
+                if(this.active) {
+                    this.x += this.speed;
+                    this.y += this.speed;
+                    if(this.x > width || this.y > height) this.reset();
+                }
+            }
+        }
+
+        for(let i=0; i<200; i++) stars.push(new Star());
+        for(let i=0; i<3; i++) shootingStars.push(new ShootingStar());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            stars.forEach(s => { s.update(); s.draw(); });
+            shootingStars.forEach(ss => { ss.update(); ss.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
